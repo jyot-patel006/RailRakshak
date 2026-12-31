@@ -1,0 +1,37 @@
+# RailRakshak full stack: docker compose up --build   ->  http://localhost:8080
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: railrakshak
+      POSTGRES_USER: railrakshak
+      POSTGRES_PASSWORD: ${RR_DB_PASSWORD:-change-me-locally}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U railrakshak"]
+      interval: 5s
+      retries: 20
+  mqtt:
+    image: eclipse-mosquitto:2
+    volumes: ["./infra/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+    ports: ["1883:1883"]
+  backend:
+    build: ./backend
+    depends_on:
+      db: { condition: service_healthy }
+      mqtt: { condition: service_started }
+    environment:
+      RR_DATABASE_URL: postgresql+psycopg://railrakshak:${RR_DB_PASSWORD:-change-me-locally}@db:5432/railrakshak
+      RR_JWT_SECRET: ${RR_JWT_SECRET:-replace-with-64-random-hex-characters-before-any-shared-deployment}
+      RR_RECORD_KEY: ${RR_RECORD_KEY:-replace-with-another-random-secret}
+      RR_MQTT_ENABLED: "1"
+      RR_MQTT_HOST: mqtt
+      RR_CORS_ORIGINS: http://localhost:${RR_HTTP_PORT:-8080}
+    volumes: [rrdata:/data]
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["${RR_HTTP_PORT:-8080}:80"]
+volumes:
+  pgdata:
+  rrdata:

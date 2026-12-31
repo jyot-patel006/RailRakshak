@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Barlow", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", "Noto Sans Devanagari", sans-serif;
+
+  --color-navy: #0B1220;
+  --color-deep: #102A43;
+  --color-electric: #2563EB;
+  --color-teal: #14B8A6;
+  --color-ok: #22C55E;
+  --color-danger: #EF4444;
+  --color-amber: #F59E0B;
+
+  /* seal status palette (always paired with an icon + label) */
+  --color-st-green: #22C55E;
+  --color-st-red: #EF4444;
+  --color-st-orange: #F97316;
+  --color-st-yellow: #EAB308;
+  --color-st-grey: #64748B;
+  --color-st-purple: #A855F7;
+  --color-st-blue: #2563EB;
+}
+
+:root {
+  --bg: #EEF2F6;
+  --surface: #FFFFFF;
+  --surface-2: #F5F7FA;
+  --line: #D5DEE8;
+  --ink: #0B1220;
+  --ink-2: #44546A;
+  --ink-3: #6B7A90;
+  --track: #9AA8B8;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0B1220;
+  --surface: #102A43;
+  --surface-2: #0E2238;
+  --line: #1E3A57;
+  --ink: #FFFFFF;
+  --ink-2: #B6C4D4;
+  --ink-3: #7F93AA;
+  --track: #355476;
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.01em; line-height: 1.1; margin: 0; }
+
+:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; border-radius: 4px; }
+
+.surface { background: var(--surface); border: 1px solid var(--line); }
+.surface-2 { background: var(--surface-2); }
+.ink-2 { color: var(--ink-2); }
+.ink-3 { color: var(--ink-3); }
+.line { border-color: var(--line); }
+
+.leaflet-container { background: var(--surface-2); font-family: var(--font-sans); }
+.dark .leaflet-tile { filter: brightness(0.62) invert(1) contrast(0.9) hue-rotate(195deg) saturate(0.5); }
+
+/* Alert arrival: the single orchestrated motion in the console */
+@keyframes rr-arrive { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.rr-arrive { animation: rr-arrive .28s ease-out; }
+@keyframes rr-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, .55); } 50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); } }
+.rr-pulse { animation: rr-pulse 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-arrive, .rr-pulse { animation: none; }
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
